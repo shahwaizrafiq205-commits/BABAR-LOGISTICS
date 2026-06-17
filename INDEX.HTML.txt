@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Logistics Management System</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ---------- RESET & BASE ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f4f7fc;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 1500px;
+            width: 100%;
+        }
+
+        /* ---------- HEADER ---------- */
+        .header {
+            background: linear-gradient(135deg, #0b2a4a, #1a4b6d);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0, 20, 40, 0.3);
+        }
+
+        .header h1 {
+            font-weight: 600;
+            font-size: 26px;
+            letter-spacing: 1px;
+        }
+
+        .header h1 i {
+            margin-right: 12px;
+            color: #ffd966;
+        }
+
+        .header .balance-summary {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+        }
+
+        .header .balance-summary i {
+            margin-right: 8px;
+            color: #a9d6ff;
+        }
+
+        /* ---------- CARDS / FORMS ---------- */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+            transition: 0.2s;
+            border: 1px solid #e9edf4;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f3a57;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #eef2f7;
+            padding-bottom: 12px;
+        }
+
+        .card-title i {
+            color: #1f6e9e;
+            width: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px 22px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            font-size: 14px;
+            color: #2c3e50;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group label i {
+            margin-right: 6px;
+            color: #3a7ca5;
+            width: 18px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px 14px;
+            border: 1px solid #dce3ec;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fafcff;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #1f6e9e;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(31, 110, 158, 0.15);
+            background: white;
+        }
+
+        .form-group input[readonly] {
+            background: #f0f4fa;
+            color: #1f3a57;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            background: #1f6e9e;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            background: #14547c;
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(31, 110, 158, 0.3);
+        }
+
+        .btn-success {
+            background: #1f8b4c;
+        }
+
+        .btn-success:hover {
+            background: #15733e;
+        }
+
+        .btn-danger {
+            background: #b53b3b;
+        }
+
+        .btn-danger:hover {
+            background: #942e2e;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #1f6e9e;
+            border: 2px solid #1f6e9e;
+        }
+
+        .btn-outline:hover {
+            background: #1f6e9e;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #e67e22;
+        }
+
+        .btn-warning:hover {
+            background: #ca6f1e;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        /* ---------- TABLES ---------- */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: #eef3f9;
+            color: #1a3b55;
+            font-weight: 600;
+            padding: 14px 10px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 10px;
+            border-bottom: 1px solid #e6ecf3;
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background: #f8faff;
+        }
+
+        .badge {
+            background: #dbeafe;
+            color: #1f5b8a;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .badge.advance {
+            background: #fef3c7;
+            color: #9d7a1a;
+        }
+
+        .badge.date-badge {
+            background: #e8f0fe;
+            color: #1a4b6d;
+            font-size: 12px;
+        }
+
+        .balance-positive {
+            color: #1f8b4c;
+            font-weight: 600;
+        }
+
+        .balance-negative {
+            color: #b53b3b;
+            font-weight: 600;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: 0.15s;
+        }
+
+        .icon-btn:hover {
+            background: #eef2f7;
+        }
+
+        .icon-btn.delete {
+            color: #b53b3b;
+        }
+
+        .icon-btn.delete:hover {
+            background: #fde8e8;
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 700px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* ---------- UTILITY ---------- */
+        .mt-10 {
+            margin-top: 10px;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .empty-msg {
+            color: #7f8fa3;
+            text-align: center;
+            padding: 30px 0;
+            font-style: italic;
+        }
+
+        .summary-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 40px;
+            background: #f8fafd;
+            padding: 12px 22px;
+            border-radius: 40px;
+            border: 1px solid #dfe8f2;
+        }
+
+        .summary-stats span {
+            font-weight: 500;
+            color: #1f3a57;
+        }
+
+        .summary-stats i {
+            margin-right: 6px;
+            color: #3a7ca5;
+        }
+
+        .text-muted {
+            color: #7f8fa3;
+            font-size: 13px;
+        }
+
+        .auto-calc-hint {
+            font-size: 12px;
+            color: #5f7d9c;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 16px 0 10px;
+            padding: 12px 16px;
+            background: #f8fafd;
+            border-radius: 12px;
+        }
+
+        .filter-section input,
+        .filter-section select {
+            padding: 8px 14px;
+            border: 1px solid #dce3ec;
+            border-radius: 40px;
+            flex: 1;
+            min-width: 140px;
+            background: white;
+        }
+
+        .filter-section label {
+            font-weight: 500;
+            color: #2c3e50;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-section label i {
+            color: #3a7ca5;
+        }
+
+        .sort-indicator {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sort-indicator:hover {
+            color: #1f6e9e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- ========== HEADER ========== -->
+    <header class="header">
+        <h1><i class="fas fa-truck"></i> Logistics Manager</h1>
+        <div class="balance-summary">
+            <i class="fas fa-wallet"></i> Total Balance: 
+            <span id="totalBalanceDisplay">₹0</span>
+        </div>
+    </header>
+
+    <!-- ========== ENTRY FORM ========== -->
+    <div class="card">
+        <div class="card-title">
+            <i class="fas fa-pen-alt"></i> New Entry
+        </div>
+        <form id="entryForm" class="form-grid">
+            <!-- Date (NEW - Important) -->
+            <div class="form-group">
+                <label><i class="fas fa-calendar-alt"></i> Date</label>
+                <input type="date" id="entryDate" required />
+            </div>
+
+            <!-- Truck Entry -->
+            <div class="form-group">
+                <label><i class="fas fa-truck"></i> Truck No.</label>
+                <input type="text" id="truckNo" placeholder="e.g. MH-12-AB-1234" required />
+            </div>
+
+            <!-- Place Entry -->
+            <div class="form-group">
+                <label><i class="fas fa-map-pin"></i> Place</label>
+                <input type="text" id="place" placeholder="e.g. Mumbai" required />
+            </div>
+
+            <!-- Party Name -->
+            <div class="form-group">
+                <label><i class="fas fa-user-tie"></i> Party Name</label>
+                <input type="text" id="partyName" placeholder="e.g. Sharma Transport" required />
+            </div>
+
+            <!-- Rate -->
+            <div class="form-group">
+                <label><i class="fas fa-tag"></i> Rate (₹)</label>
+                <input type="number" id="rate" placeholder="e.g. 15000" step="0.01" min="0" required />
+                <div class="auto-calc-hint">Per trip freight charge</div>
+            </div>
+
+            <!-- Advance Entry -->
+            <div class="form-group">
+                <label><i class="fas fa-money-bill-wave"></i> Advance (₹)</label>
+                <input type="number" id="advance" placeholder="0" step="0.01" min="0" />
+            </div>
+
+            <!-- Total Amount (Auto-calculated from Rate) -->
+            <div class="form-group">
+                <label><i class="fas fa-calculator"></i> Total Amount (₹)</label>
+                <input type="number" id="totalAmount" placeholder="Auto from rate" step="0.01" readonly />
+                <div class="auto-calc-hint">Auto-calculated from Rate</div>
+            </div>
+
+            <!-- Balance (Auto-calculated: Total - Advance) -->
+            <div class="form-group">
+                <label><i class="fas fa-balance-scale"></i> Balance (₹)</label>
+                <input type="number" id="balance" placeholder="Auto calculated" step="0.01" readonly />
+                <div class="auto-calc-hint">Total Amount - Advance</div>
+            </div>
+
+            <div class="form-group" style="justify-content: flex-end;">
+                <button type="submit" class="btn btn-success"><i class="fas fa-plus-circle"></i> Add Entry</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ========== FILTER & ACTIONS ========== -->
+    <div class="card">
+        <div class="flex-between">
+            <div class="card-title" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0;">
+                <i class="fas fa-list-ul"></i> All Entries
+            </div>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <button class="btn btn-outline" id="refreshBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+                <button class="btn btn-danger" id="clearAllBtn"><i class="fas fa-trash-alt"></i> Clear All</button>
+            </div>
+        </div>
+
+        <!-- Filter Section with Date Filter -->
+        <div class="filter-section">
+            <label><i class="fas fa-filter"></i> Filter:</label>
+            <input type="text" id="filterParty" placeholder="Search by Party..." />
+            
+            <label><i class="fas fa-calendar-day"></i> From:</label>
+            <input type="date" id="filterDateFrom" />
+            
+            <label><i class="fas fa-calendar-day"></i> To:</label>
+            <input type="date" id="filterDateTo" />
+            
+            <button class="btn btn-warning" id="clearFiltersBtn" style="padding: 8px 16px; font-size: 13px;">
+                <i class="fas fa-times"></i> Clear Filters
+            </button>
+            
+            <span id="entryCount" style="font-weight: 500; color: #2c3e50; margin-left: auto;">0 entries</span>
+        </div>
+
+        <!-- ========== TABLE ========== -->
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th class="sort-indicator" data-sort="date">Date <i class="fas fa-sort"></i></th>
+                        <th>Truck No.</th>
+                        <th>Place</th>
+                        <th>Party</th>
+                        <th>Rate (₹)</th>
+                        <th>Total (₹)</th>
+                        <th>Advance (₹)</th>
+                        <th>Balance (₹)</th>
+                        <th style="text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="entryTableBody">
+                    <!-- rows will be injected by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    (function() {
+        // ---------- STATE ----------
+        let entries = [];
+        let nextId = 1;
+        let sortConfig = { key: 'date', direction: 'desc' }; // default: latest first
+
+        // DOM refs
+        const form = document.getElementById('entryForm');
+        const dateInput = document.getElementById('entryDate');
+        const truckInput = document.getElementById('truckNo');
+        const placeInput = document.getElementById('place');
+        const partyInput = document.getElementById('partyName');
+        const rateInput = document.getElementById('rate');
+        const advanceInput = document.getElementById('advance');
+        const totalAmountInput = document.getElementById('totalAmount');
+        const balanceInput = document.getElementById('balance');
+        const tbody = document.getElementById('entryTableBody');
+        const totalBalanceSpan = document.getElementById('totalBalanceDisplay');
+        const filterParty = document.getElementById('filterParty');
+        const filterDateFrom = document.getElementById('filterDateFrom');
+        const filterDateTo = document.getElementById('filterDateTo');
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+        const entryCountSpan = document.getElementById('entryCount');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+
+        // ---------- SET TODAY'S DATE ----------
+        function setTodayDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            dateInput.value = `${year}-${month}-${day}`;
+        }
+        setTodayDate();
+
+        // ---------- AUTO-CALCULATE TOTAL & BALANCE ----------
+        function calculateTotals() {
+            const rate = parseFloat(rateInput.value) || 0;
+            const advance = parseFloat(advanceInput.value) || 0;
+            
+            const total = rate;
+            const balance = total - advance;
+            
+            totalAmountInput.value = total.toFixed(2);
+            balanceInput.value = balance.toFixed(2);
+        }
+
+        rateInput.addEventListener('input', calculateTotals);
+        advanceInput.addEventListener('input', calculateTotals);
+
+        // ---------- HELPERS ----------
+        function formatCurrency(val) {
+            return '₹' + Number(val).toFixed(2);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '—';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`; // DD/MM/YYYY
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return String(text).replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        // ---------- FILTER & SORT ----------
+        function getFilteredAndSortedEntries() {
+            const partyFilter = filterParty.value.trim().toLowerCase();
+            const dateFrom = filterDateFrom.value;
+            const dateTo = filterDateTo.value;
+
+            let filtered = entries.filter(entry => {
+                // Party filter
+                if (partyFilter && !entry.partyName.toLowerCase().includes(partyFilter)) {
+                    return false;
+                }
+                // Date from filter
+                if (dateFrom && entry.date < dateFrom) {
+                    return false;
+                }
+                // Date to filter
+                if (dateTo && entry.date > dateTo) {
+                    return false;
+                }
+                return true;
+            });
+
+            // Sort
+            filtered.sort((a, b) => {
+                let aVal, bVal;
+                if (sortConfig.key === 'date') {
+                    aVal = a.date || '';
+                    bVal = b.date || '';
+                } else {
+                    aVal = a[sortConfig.key] || '';
+                    bVal = b[sortConfig.key] || '';
+                }
+                
+                if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
+                if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+
+            return filtered;
+        }
+
+        // ---------- RENDER ----------
+        function render() {
+            const filtered = getFilteredAndSortedEntries();
+
+            // update count
+            entryCountSpan.textContent = filtered.length + ' entries';
+
+            // total balance (all entries, not filtered)
+            const totalBal = entries.reduce((sum, e) => sum + (e.balance || 0), 0);
+            totalBalanceSpan.textContent = '₹' + totalBal.toFixed(2);
+
+            // if no entries
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="empty-msg">${entries.length === 0 ? 'No entries yet. Add one above!' : 'No matches found.'}</td></tr>`;
+                return;
+            }
+
+            // build rows
+            let html = '';
+            filtered.forEach((entry, index) => {
+                const balanceClass = entry.balance >= 0 ? 'balance-positive' : 'balance-negative';
+                const advanceVal = entry.advance || 0;
+                const rateVal = entry.rate || 0;
+                const totalVal = entry.total || rateVal;
+                
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><span class="badge date-badge"><i class="far fa-calendar-alt"></i> ${formatDate(entry.date)}</span></td>
+                        <td><strong>${escapeHtml(entry.truckNo)}</strong></td>
+                        <td>${escapeHtml(entry.place)}</td>
+                        <td><span class="badge">${escapeHtml(entry.partyName)}</span></td>
+                        <td>${formatCurrency(rateVal)}</td>
+                        <td>${formatCurrency(totalVal)}</td>
+                        <td>${advanceVal > 0 ? formatCurrency(advanceVal) : '—'}</td>
+                        <td class="${balanceClass}">${formatCurrency(entry.balance)}</td>
+                        <td style="text-align: center;">
+                            <button class="icon-btn delete" data-id="${entry.id}" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+
+            // attach delete events
+            document.querySelectorAll('.icon-btn.delete').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const id = Number(this.dataset.id);
+                    deleteEntry(id);
+                });
+            });
+
+            // Update sort indicator
+            document.querySelectorAll('.sort-indicator').forEach(th => {
+                const key = th.dataset.sort;
+                if (key === sortConfig.key) {
+                    th.innerHTML = `${key.charAt(0).toUpperCase() + key.slice(1)} <i class="fas fa-sort-${sortConfig.direction === 'asc' ? 'up' : 'down'}"></i>`;
+                } else {
+                    th.innerHTML = `${key.charAt(0).toUpperCase() + key.slice(1)} <i class="fas fa-sort"></i>`;
+                }
+            });
+        }
+
+        // ---------- SORT HANDLER ----------
+        document.querySelectorAll('.sort-indicator').forEach(th => {
+            th.addEventListener('click', function() {
+                const key = this.dataset.sort;
+                if (sortConfig.key === key) {
+                    sortConfig.direction = sortConfig.direction === 'asc' ? 'desc' : 'asc';
+                } else {
+                    sortConfig.key = key;
+                    sortConfig.direction = 'asc';
+                }
+                render();
+            });
+        });
+
+        // ---------- CRUD ----------
+        function addEntry(date, truckNo, place, partyName, rate, advance, total, balance) {
+            const entry = {
+                id: nextId++,
+                date: date,
+                truckNo: truckNo.trim(),
+                place: place.trim(),
+                partyName: partyName.trim(),
+                rate: parseFloat(rate) || 0,
+                advance: parseFloat(advance) || 0,
+                total: parseFloat(total) || 0,
+                balance: parseFloat(balance) || 0
+            };
+            entries.push(entry);
+            render();
+            saveToLocalStorage();
+        }
+
+        function deleteEntry(id) {
+            if (!confirm('Delete this entry?')) return;
+            entries = entries.filter(e => e.id !== id);
+            render();
+            saveToLocalStorage();
+        }
+
+        function clearAllEntries() {
+            if (entries.length === 0) return;
+            if (!confirm('Delete ALL entries?')) return;
+            entries = [];
+            nextId = 1;
+            render();
+            saveToLocalStorage();
+        }
+
+        // ---------- LOCAL STORAGE ----------
+        function saveToLocalStorage() {
+            try {
+                const data = {
+                    entries: entries,
+                    nextId: nextId
+                };
+                localStorage.setItem('logisticsData', JSON.stringify(data));
+            } catch (e) { /* ignore */ }
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem('logisticsData');
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                if (data.entries && Array.isArray(data.entries)) {
+                    entries = data.entries;
+                    nextId = data.nextId || 1;
+                    render();
+                    return true;
+                }
+            } catch (e) { /* ignore */ }
+            return false;
+        }
+
+        // ---------- FORM HANDLER ----------
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const date = dateInput.value;
+            const truck = truckInput.value.trim();
+            const place = placeInput.value.trim();
+            const party = partyInput.value.trim();
+            const rate = rateInput.value.trim();
+            const advance = advanceInput.value.trim();
+
+            // validations
+            if (!date) { alert('Please select Date.'); dateInput.focus(); return; }
+            if (!truck) { alert('Please enter Truck No.'); truckInput.focus(); return; }
+            if (!place) { alert('Please enter Place.'); placeInput.focus(); return; }
+            if (!party) { alert('Please enter Party Name.'); partyInput.focus(); return; }
+            if (!rate || parseFloat(rate) <= 0) { 
+                alert('Please enter a valid Rate.'); 
+                rateInput.focus(); 
+                return; 
+            }
+
+            const rateNum = parseFloat(rate) || 0;
+            const advanceNum = parseFloat(advance) || 0;
+            const totalNum = rateNum;
+            const balanceNum = totalNum - advanceNum;
+
+            addEntry(date, truck, place, party, rateNum, advanceNum, totalNum, balanceNum);
+
+            // reset form
+            form.reset();
+            setTodayDate(); // set date back to today
+            totalAmountInput.value = '';
+            balanceInput.value = '';
+            truckInput.focus();
+        }
+
+        // ---------- FILTER EVENTS ----------
+        filterParty.addEventListener('input', render);
+        filterDateFrom.addEventListener('change', render);
+        filterDateTo.addEventListener('change', render);
+
+        clearFiltersBtn.addEventListener('click', function() {
+            filterParty.value = '';
+            filterDateFrom.value = '';
+            filterDateTo.value = '';
+            render();
+        });
+
+        // ---------- REFRESH / CLEAR ----------
+        refreshBtn.addEventListener('click', render);
+        clearAllBtn.addEventListener('click', clearAllEntries);
+
+        // ---------- INIT ----------
+        function init() {
+            const loaded = loadFromLocalStorage();
+            if (!loaded) {
+                // seed with sample data including dates
+                const today = new Date();
+                const getDate = (daysAgo) => {
+                    const d = new Date(today);
+                    d.setDate(d.getDate() - daysAgo);
+                    return d.toISOString().split('T')[0];
+                };
+
+                entries = [
+                    { 
+                        id: nextId++, 
+                        date: getDate(0),
+                        truckNo: 'MH-01-AB-1234', 
+                        place: 'Mumbai', 
+                        partyName: 'Sharma Transport', 
+                        rate: 15000, 
+                        advance: 5000, 
+                        total: 15000, 
+                        balance: 10000 
+                    },
+                    { 
+                        id: nextId++, 
+                        date: getDate(2),
+                        truckNo: 'GJ-05-CD-5678', 
+                        place: 'Ahmedabad', 
+                        partyName: 'Patel Logistics', 
+                        rate: 12000, 
+                        advance: 2000, 
+                        total: 12000, 
+                        balance: 10000 
+                    },
+                    { 
+                        id: nextId++, 
+                        date: getDate(5),
+                        truckNo: 'KA-03-EF-9012', 
+                        place: 'Bangalore', 
+                        partyName: 'Kumar Freight', 
+                        rate: 18000, 
+                        advance: 0, 
+                        total: 18000, 
+                        balance: 18000 
+                    },
+                    { 
+                        id: nextId++, 
+                        date: getDate(10),
+                        truckNo: 'TN-07-GH-3456', 
+                        place: 'Chennai', 
+                        partyName: 'Reddy Transport', 
+                        rate: 22000, 
+                        advance: 10000, 
+                        total: 22000, 
+                        balance: 12000 
+                    },
+                ];
+                render();
+                saveToLocalStorage();
+            }
+
+            form.addEventListener('submit', handleFormSubmit);
+            calculateTotals();
+            truckInput.focus();
+        }
+
+        init();
+    })();
+</script>
+
+</body>
+</html>
